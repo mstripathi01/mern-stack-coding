@@ -16,9 +16,10 @@ const ProductGrid = () => {
   }, []);
 
   const handleSort = (type) => {
-    const sorted = [...filtered].products.sort((a, b) => {
+    const sorted = [...filtered].sort((a, b) => {
       if (type === "price") return a.price - b.price;
-      if (type === "title") return a.title.description(b.title);
+      if (type === "title") return a.title.localeCompare(b.title);
+      if (type === "rating") return b.rating - a.rating;
       return 0;
     });
     setFiltered(sorted);
@@ -37,8 +38,6 @@ const ProductGrid = () => {
     setSelectedProduct(null);
   };
 
-  console.log(filtered, "filtered -->");
-
   return (
     <div style={{ padding: "20px", fontFamily: "Arial" }}>
       <h2>Product Grid</h2>
@@ -55,51 +54,87 @@ const ProductGrid = () => {
           }}
         />
         <button onClick={() => handleSort("price")}>
-          Sort By price ... {sortType === "price" ? "-->" : ""}
+          Sort by Price {sortType === "price" ? "⬆️" : ""}
         </button>
+
         <button
           onClick={() => handleSort("title")}
           style={{ marginLeft: "10px" }}
         >
-          Sort By title... {sortType === "title" ? "-->" : ""}
+          Sort by Title {sortType === "title" ? "⬆️" : ""}
+        </button>
+
+        <button
+          onClick={() => handleSort("rating")}
+          style={{ marginLeft: "10px" }}
+        >
+          Sort by Rating {sortType === "rating" ? "⬆️" : ""}
         </button>
       </div>
-      <table>
+      <table
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          textAlign: "left",
+        }}
+      >
         <thead>
           <tr style={{ background: "#eee" }}>
-            <th>Title</th>
-            <th>Description</th>
-            <th>Price</th>
-            <th>Rating</th>
-            <th>Stock</th>
-            <th>Brand</th>
-            <th>Category</th>
+            <th style={{ padding: "10px", border: "1px solid #ccc" }}>Title</th>
+            <th style={{ padding: "10px", border: "1px solid #ccc" }}>
+              Description
+            </th>
+            <th style={{ padding: "10px", border: "1px solid #ccc" }}>Price</th>
+            <th style={{ padding: "10px", border: "1px solid #ccc" }}>Brand</th>
+            <th style={{ padding: "10px", border: "1px solid #ccc" }}>
+              Rating
+            </th>
+            <th style={{ padding: "10px", border: "1px solid #ccc" }}>
+              Category
+            </th>
           </tr>
-          <tbody>
-            {filtered.length > 0 ? (
-                filtered.map((item) => {
+        </thead>
+        <tbody>
+          {filtered.length > 0 ? (
+            filtered.map((item) => (
               <tr key={item.id}>
                 <td
-                  style={{ padding: "10px" }}
+                  style={{
+                    padding: "10px",
+                    border: "1px solid #ccc",
+                    color: "blue",
+                    cursor: "pointer",
+                    textDecoration: "underline",
+                  }}
                   onClick={() => setSelectedProduct(item)}
                 >
                   {item.title}
                 </td>
-                <td style={{ padding: "10px" }}>
-                  {item.description.substring(0, 50)}
+                <td style={{ padding: "10px", border: "1px solid #ccc" }}>
+                  {item.description.substring(0, 50)}...
                 </td>
-                <td style={{ padding: "10px" }}>${item.price}</td>
-                <td style={{ padding: "10px" }}>{item.rating}</td>
-                <td style={{ padding: "10px" }}>{item.stock}</td>
-                <td style={{ padding: "10px" }}>{item.brand}</td>
-                <td style={{ padding: "10px" }}>{item.category}</td>
-              </tr>;
-            })
-        ):(
-            <p>Loading Table data...</p>
-        )}
-          </tbody>
-        </thead>
+                <td style={{ padding: "10px", border: "1px solid #ccc" }}>
+                  ${item.price}
+                </td>
+                <td style={{ padding: "10px", border: "1px solid #ccc" }}>
+                  {item.brand}
+                </td>
+                <td style={{ padding: "10px", border: "1px solid #ccc" }}>
+                  ⭐ {item.rating}
+                </td>
+                <td style={{ padding: "10px", border: "1px solid #ccc" }}>
+                  {item.category}
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="6" style={{ textAlign: "center", padding: "20px" }}>
+                Loading or No Data Found...
+              </td>
+            </tr>
+          )}
+        </tbody>
       </table>
 
       {selectedProduct && (
@@ -115,10 +150,57 @@ const ProductGrid = () => {
           }}
           onClick={closePopup}
         >
-          <div>
-            <img src={selectedProduct.image} alt={selectedProduct.title} />
+          <div
+            style={{
+              background: "#fff",
+              padding: "20px",
+              borderRadius: "8px",
+              minWidth: "320px",
+              maxWidth: "400px",
+              position: "relative",
+              boxShadow: "0 0 10px rgba(0,0,0,0.3)",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3>{selectedProduct.title}</h3>
+            <img
+              src={selectedProduct.thumbnail}
+              alt={selectedProduct.title}
+              style={{
+                width: "100%",
+                height: "200px",
+                objectFit: "contain",
+                marginBottom: "10px",
+              }}
+            />
             <p>{selectedProduct.description}</p>
-            <button onClick={closePopup}>Close</button>
+            <p>
+              <b>Price:</b> ${selectedProduct.price}
+            </p>
+            <p>
+              <b>Brand:</b> {selectedProduct.brand}
+            </p>
+            <p>
+              <b>Rating:</b> ⭐ {selectedProduct.rating}
+            </p>
+            <p>
+              <b>Category:</b> {selectedProduct.category}
+            </p>
+
+            <button
+              style={{
+                background: "red",
+                color: "#fff",
+                padding: "8px 12px",
+                border: "none",
+                borderRadius: "5px",
+                cursor: "pointer",
+                marginTop: "10px",
+              }}
+              onClick={closePopup}
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
